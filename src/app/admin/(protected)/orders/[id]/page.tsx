@@ -5,6 +5,7 @@ import OrderStatusSelect from "@/components/admin/OrderStatusSelect";
 import OrderDeliveryPanel from "@/components/admin/OrderDeliveryPanel";
 import CopyCoordinatesButton from "@/components/CopyCoordinatesButton";
 import { buildDirectionsUrl } from "@/lib/directions";
+import { PageHeader, StatusPill } from "@/components/admin/ui";
 
 type Props = { params: Promise<{ id: string }> };
 
@@ -50,21 +51,20 @@ export default async function AdminOrderDetailPage({ params }: Props) {
 
   return (
     <div>
-      <div className="mb-6 flex items-start justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-semibold">Order {order.orderNumber}</h1>
-          <p className="mt-1 text-sm text-ink-muted">Placed {order.createdAt.toDateString()}</p>
-        </div>
-        <div className="flex items-center gap-3">
-          <OrderStatusSelect orderId={order.id} status={order.status} />
-          <Link href={`/orders/${order.id}/invoice`} className="text-sm text-accent hover:underline">
-            View Invoice
-          </Link>
-          <Link href="/admin/orders" className="text-sm text-accent hover:underline">
-            ← All Orders
-          </Link>
-        </div>
-      </div>
+      <PageHeader
+        back={`/admin/orders?sel=${order.id}`}
+        title={`Order ${order.orderNumber}`}
+        sub={
+          <>
+            Placed {order.createdAt.toDateString()} · <StatusPill status={order.status} />
+          </>
+        }
+      >
+        <OrderStatusSelect orderId={order.id} status={order.status} />
+        <Link href={`/orders/${order.id}/invoice`} className="adm-btn-ghost">
+          View invoice
+        </Link>
+      </PageHeader>
 
       <div className="grid gap-6 lg:grid-cols-2">
         <div className="flex flex-col gap-4">

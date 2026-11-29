@@ -1,11 +1,14 @@
 import ChangePasswordForm from "@/components/ChangePasswordForm";
+import { PageHeader } from "@/components/admin/ui";
 
 export default function AdminSettingsPage() {
   return (
     <div>
-      <h1 className="mb-6 text-2xl font-semibold">Settings</h1>
-      <div className="rounded-lg border border-border p-6">
-        <h2 className="mb-4 font-serif text-lg text-foreground">Change Password</h2>
+      <PageHeader back="/admin" title="Settings" sub="Your admin account." />
+      <div className="adm-card" style={{ maxWidth: 560 }}>
+        <div className="adm-card-head">
+          <h3>Change password</h3>
+        </div>
         <ChangePasswordForm />
       </div>
     </div>

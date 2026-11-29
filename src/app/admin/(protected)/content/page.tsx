@@ -1,10 +1,12 @@
+import { PageHeader } from "@/components/admin/ui";
+
 export default function AdminContentPage() {
   return (
     <div>
-      <h1 className="mb-2 text-2xl font-semibold">Site Content</h1>
-      <p className="text-sm text-ink-muted">
-        Homepage content editing is coming in the next phase.
-      </p>
+      <PageHeader back="/admin" title="Site Content" sub="Edit homepage content without touching code." />
+      <div className="adm-card">
+        <p className="adm-empty-card">Homepage content editing is coming in the next phase.</p>
+      </div>
     </div>
   );
 }

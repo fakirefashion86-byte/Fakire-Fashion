@@ -1,5 +1,6 @@
 import { prisma } from "@/lib/prisma";
 import NewProductForm from "@/components/admin/NewProductForm";
+import { PageHeader } from "@/components/admin/ui";
 
 export default async function NewProductPage() {
   const categories = await prisma.category.findMany({
@@ -9,7 +10,7 @@ export default async function NewProductPage() {
 
   return (
     <div>
-      <h1 className="mb-6 text-2xl font-semibold">New Product</h1>
+      <PageHeader back="/admin/products" title="New product" sub="Add details, images and sizes. It goes live as soon as it is active." />
       <NewProductForm
         categories={categories.map((c) => ({
           id: c.id,

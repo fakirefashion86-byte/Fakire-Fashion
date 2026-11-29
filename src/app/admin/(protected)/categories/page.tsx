@@ -1,5 +1,6 @@
 import { prisma } from "@/lib/prisma";
 import CategoryManager from "@/components/admin/CategoryManager";
+import { PageHeader } from "@/components/admin/ui";
 
 export default async function AdminCategoriesPage() {
   const categories = await prisma.category.findMany({
@@ -9,14 +10,16 @@ export default async function AdminCategoriesPage() {
 
   return (
     <div>
-      <h1 className="mb-6 text-2xl font-semibold">Categories</h1>
-      <CategoryManager
-        categories={categories.map((c) => ({
-          id: c.id,
-          name: c.name,
-          subCategories: c.subCategories.map((s) => ({ id: s.id, name: s.name })),
-        }))}
-      />
+      <PageHeader back="/admin/products" title="Categories" sub="Group products into categories and sub-categories for the storefront." />
+      <div className="adm-card">
+        <CategoryManager
+          categories={categories.map((c) => ({
+            id: c.id,
+            name: c.name,
+            subCategories: c.subCategories.map((s) => ({ id: s.id, name: s.name })),
+          }))}
+        />
+      </div>
     </div>
   );
 }

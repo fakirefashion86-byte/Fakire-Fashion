@@ -1,0 +1,941 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fakire Admin</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500;600;700&family=Playfair+Display:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --navy-950:#141b35;
+    --navy-900:#1a2342;
+    --navy-800:#222c52;
+    --navy-700:#2c3762;
+    --violet-600:#5b52d6;
+    --violet-500:#6b63c9;
+    --violet-400:#8a83e6;
+    --lavender-400:#c8c5f2;
+    --lavender-200:#e3e1fa;
+    --lavender-100:#efeefc;
+    --page:#eef0f6;
+    --card:#ffffff;
+    --ink:#1b2240;
+    --text:#3a4060;
+    --muted:#7a7f98;
+    --line:#e3e5ef;
+    --green:#1f9d6b;
+    --red:#e0524c;
+    --amber:#d98a1c;
+    --sans:'Jost','Helvetica Neue',Arial,sans-serif;
+    --serif:'Playfair Display',Georgia,serif;
+    --r-lg:22px; --r-md:16px; --r-sm:12px;
+    --shadow:0 1px 2px rgba(27,34,64,.04),0 8px 24px rgba(27,34,64,.05);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:var(--sans);background:var(--page);color:var(--text);-webkit-font-smoothing:antialiased;font-size:14px}
+  button,input,select{font-family:inherit;font-size:inherit;color:inherit}
+  button{cursor:pointer;border:none;background:none}
+  svg{display:block}
+  .shell{max-width:1440px;margin:0 auto;padding:20px 28px 48px}
+
+  /* ===== Top bar ===== */
+  .topbar{display:flex;align-items:center;gap:16px;background:var(--card);border-radius:var(--r-lg);padding:12px 14px 12px 20px;box-shadow:var(--shadow)}
+  .brand{display:flex;align-items:center;gap:10px;flex-shrink:0}
+  .brand-mark{width:36px;height:36px;border-radius:11px;background:linear-gradient(135deg,var(--violet-500),var(--navy-900));display:grid;place-items:center;color:#fff;font-family:var(--serif);font-size:18px}
+  .brand b{display:block;font-family:var(--serif);font-weight:600;font-size:17px;letter-spacing:.14em;color:var(--ink)}
+  .brand small{display:block;font-size:10.5px;color:var(--muted);letter-spacing:.02em}
+  .count-chip{border:1px solid var(--line);border-radius:12px;padding:7px 11px;font-weight:500;color:var(--ink);font-size:13px}
+  .nav{flex:1;min-width:0;display:flex;justify-content:center}
+  .nav-pill{display:flex;gap:2px;background:var(--navy-900);border-radius:999px;padding:5px;overflow-x:auto;scrollbar-width:none;max-width:100%}
+  .nav-pill::-webkit-scrollbar{display:none}
+  .nav-pill button{color:#cfd3e6;padding:8px 15px;border-radius:999px;white-space:nowrap;font-size:13px;transition:.2s}
+  .nav-pill button:hover{color:#fff}
+  .nav-pill button.active{background:var(--violet-500);color:#fff}
+  .nav-pill button.active::before{content:"+ "}
+  .tools{display:flex;gap:8px;align-items:center;flex-shrink:0}
+  .icon-btn{width:38px;height:38px;border-radius:12px;border:1px solid var(--line);display:grid;place-items:center;color:var(--ink);position:relative;background:var(--card);transition:.2s}
+  .icon-btn:hover{border-color:var(--violet-400);color:var(--violet-500)}
+  .icon-btn svg{width:17px;height:17px}
+  .icon-btn .dot{position:absolute;top:8px;right:9px;width:7px;height:7px;border-radius:50%;background:var(--red);border:1.5px solid #fff}
+  .me{width:38px;height:38px;border-radius:12px;background:var(--lavender-200);color:var(--violet-600);display:grid;place-items:center;font-weight:600}
+
+  /* ===== Page head ===== */
+  .page-head{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:28px 0 22px}
+  .page-head .left{display:flex;align-items:center;gap:16px}
+  .back{width:42px;height:42px;border-radius:50%;background:var(--card);display:grid;place-items:center;color:var(--ink);box-shadow:var(--shadow)}
+  .back svg{width:18px;height:18px}
+  h1{font-size:34px;font-weight:600;color:var(--ink);letter-spacing:-.01em;line-height:1.1}
+  .sub{color:var(--muted);font-size:13.5px;margin-top:4px}
+  .head-actions{display:flex;gap:10px;align-items:center}
+  .btn-primary{display:inline-flex;align-items:center;gap:8px;background:var(--violet-500);color:#fff;padding:12px 22px;border-radius:14px;font-weight:500;box-shadow:0 6px 18px rgba(107,99,201,.35);transition:.2s;white-space:nowrap}
+  .btn-primary:hover{background:var(--violet-600)}
+  .btn-primary svg{width:16px;height:16px}
+  .btn-ghost{display:inline-flex;align-items:center;gap:8px;background:var(--card);color:var(--ink);padding:11px 18px;border-radius:14px;font-weight:500;border:1px solid var(--line);white-space:nowrap}
+  .btn-ghost:hover{border-color:var(--violet-400)}
+
+  /* ===== KPI cards ===== */
+  .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+  .kpi{background:var(--card);border-radius:var(--r-lg);padding:20px;box-shadow:var(--shadow);display:flex;flex-direction:column;min-height:228px;position:relative;overflow:hidden}
+  .kpi-top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+  .kpi-label{font-weight:500;color:var(--ink);font-size:14px}
+  .kpi-ic{width:28px;height:28px;border-radius:9px;display:grid;place-items:center}
+  .kpi-ic svg{width:16px;height:16px}
+  .ic-red{background:#fdecec;color:var(--red)}
+  .ic-violet{background:var(--lavender-100);color:var(--violet-500)}
+  .ic-green{background:#e6f6ef;color:var(--green)}
+  .kpi-value{font-size:30px;font-weight:600;color:var(--ink);margin-top:12px;letter-spacing:-.01em}
+  .kpi-value small{font-size:16px;font-weight:500;color:var(--muted);margin-left:2px}
+  .kpi-value .cur{font-size:20px;font-weight:500;margin-right:3px}
+  .delta{font-size:12px;color:var(--muted);margin-top:4px}
+  .delta b{font-weight:600}
+  .up{color:var(--violet-500)} .down{color:var(--green)} .bad{color:var(--red)}
+  .kpi-foot{margin-top:auto}
+  .pending-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
+  .pending-grid button{display:flex;justify-content:space-between;align-items:center;background:var(--page);border-radius:10px;padding:9px 11px;font-size:12.5px;color:var(--text);text-align:left;transition:.2s}
+  .pending-grid button:hover{background:var(--lavender-100);color:var(--violet-600)}
+  .pending-grid b{color:var(--ink);font-weight:600}
+  .bars{display:flex;align-items:flex-end;gap:9px;height:96px}
+  .bars .bar{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;height:100%;justify-content:flex-end}
+  .bars .bar i{display:block;width:100%;max-width:22px;border-radius:5px 5px 3px 3px;background:linear-gradient(180deg,#c9c5f5,#e6e4fb)}
+  .bars .bar.hi i{background:linear-gradient(180deg,var(--violet-500),var(--violet-400))}
+  .bars .bar span{font-size:10px;color:var(--muted)}
+  .line-chart{width:100%;height:96px}
+  .status-stack{display:flex;gap:8px;align-items:flex-end;height:116px;margin-top:14px}
+  .stack-card{flex:1;border-radius:12px;padding:10px;background:var(--page);height:84px;display:flex;flex-direction:column;justify-content:space-between;font-size:11.5px;color:var(--muted)}
+  .stack-card b{font-size:17px;color:var(--ink);font-weight:600}
+  .stack-card.hl{height:112px;background:linear-gradient(180deg,var(--violet-400),var(--violet-500));color:#e9e8ff}
+  .stack-card.hl b{color:#fff}
+  .tag{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:5px 12px;font-size:11.5px;color:var(--ink);font-weight:500}
+  .kpi .corner{position:absolute;top:16px;right:16px;width:34px;height:34px;border-radius:50%;border:1px solid var(--line);display:grid;place-items:center;color:var(--ink);background:#fff}
+  .kpi .corner svg{width:14px;height:14px}
+
+  /* ===== Filters ===== */
+  .filters{display:flex;align-items:center;gap:10px;margin:22px 0 18px;flex-wrap:wrap}
+  .filters .lbl{display:flex;align-items:center;gap:8px;font-weight:500;color:var(--ink);margin-right:8px}
+  .filters .lbl span{width:22px;height:22px;border-radius:50%;background:var(--navy-900);color:#fff;font-size:11px;display:grid;place-items:center}
+  .field{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:0 12px;height:42px;min-width:170px;flex:1;color:var(--muted);font-size:12.5px}
+  .field select,.field input{border:none;outline:none;background:transparent;width:100%;color:var(--text);height:100%;appearance:none;-webkit-appearance:none;cursor:pointer}
+  .field input{cursor:text}
+  .field svg{width:15px;height:15px;color:var(--ink);flex-shrink:0;pointer-events:none}
+  .field:focus-within{border-color:var(--violet-400)}
+
+  /* ===== Split panel ===== */
+  .panel{background:var(--navy-900);border-radius:26px;padding:18px;display:grid;grid-template-columns:minmax(300px,380px) 1fr;gap:18px;position:relative;margin-top:30px}
+  .panel-tabs{position:absolute;top:-22px;left:50%;transform:translateX(-50%);background:var(--card);border-radius:999px;padding:6px;display:flex;gap:4px;box-shadow:var(--shadow);z-index:2}
+  .panel-tabs button{padding:8px 16px;border-radius:999px;font-size:12.5px;color:var(--ink);display:flex;align-items:center;gap:8px;white-space:nowrap}
+  .panel-tabs button .n{background:var(--page);border-radius:999px;padding:1px 8px;font-size:11px}
+  .panel-tabs button.active{background:var(--violet-500);color:#fff}
+  .panel-tabs button.active .n{background:rgba(255,255,255,.25);color:#fff}
+  .panel-tools{position:absolute;top:18px;right:18px;display:flex;gap:8px}
+  .panel-tools button{width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.08);color:#dfe2f0;display:grid;place-items:center}
+  .panel-tools svg{width:15px;height:15px}
+  .list-head{color:#fff;font-weight:500;font-size:15px;padding:8px 6px 14px}
+  .list{display:flex;flex-direction:column;gap:6px;max-height:430px;overflow-y:auto;padding-right:4px;scrollbar-width:thin;scrollbar-color:var(--navy-700) transparent}
+  .row{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:16px;color:#dfe2f0;text-align:left;width:100%;transition:.2s}
+  .row:hover{background:rgba(255,255,255,.05)}
+  .row.active{background:linear-gradient(90deg,var(--violet-500),var(--violet-400));color:#fff}
+  .avatar{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-weight:600;font-size:13px;flex-shrink:0;color:var(--navy-900)}
+  .row .meta{flex:1;min-width:0}
+  .row .meta b{display:block;font-weight:500;font-size:13.5px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .row .meta small{font-size:11.5px;color:#9aa1c2}
+  .row.active .meta small{color:#e7e5ff}
+  .chip{font-size:11px;border-radius:999px;padding:4px 10px;background:rgba(255,255,255,.08);color:#cfd3e6;white-space:nowrap}
+  .row.active .chip{background:#fff;color:var(--ink);font-weight:500}
+  .row .amt{font-weight:500;color:#fff;font-size:13.5px;min-width:62px;text-align:right}
+  .row .meta b{min-width:70px}
+  .empty{color:#9aa1c2;padding:30px 10px;text-align:center;font-size:13px}
+
+  .detail{background:linear-gradient(140deg,#5d55cf 0%,#7a73de 55%,#8f88e6 100%);border-radius:22px;padding:22px;color:#fff;display:flex;flex-direction:column;gap:18px;min-width:0;margin-top:44px}
+  .d-head{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:16px;align-items:start}
+  .d-cap{font-size:12px;color:#e2e0ff;margin-bottom:10px}
+  .d-id{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+  .d-id strong{font-size:26px;font-weight:600;letter-spacing:-.01em}
+  .d-chip{font-size:11.5px;background:rgba(20,27,53,.28);border-radius:999px;padding:5px 12px}
+  .d-big{font-size:20px;font-weight:600;display:flex;align-items:center;gap:8px}
+  .d-big small{display:block;font-size:11.5px;font-weight:400;color:#e2e0ff}
+  .person{display:flex;align-items:center;gap:10px}
+  .person .avatar{width:40px;height:40px;background:#fff}
+  .person b{display:block;font-weight:500;font-size:14px}
+  .person small{font-size:11.5px;color:#e2e0ff}
+  .items{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+  .item{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.12);border-radius:16px;padding:16px;min-height:112px;display:flex;flex-direction:column;justify-content:space-between;position:relative}
+  .item .v{font-size:20px;font-weight:600}
+  .item .v .cur{font-size:13px;font-weight:400;margin-right:2px;opacity:.85}
+  .item .n{font-size:12.5px;color:#eeedff}
+  .item .q{font-size:11px;color:#d6d3ff}
+  .item .arrow{position:absolute;top:14px;right:14px;opacity:.8}
+  .item .arrow svg{width:14px;height:14px}
+  .item.add{border:1.5px dashed rgba(255,255,255,.5);background:transparent;align-items:center;justify-content:center;gap:8px;color:#fff;cursor:pointer}
+  .item.add .plus{width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.16);display:grid;place-items:center;font-size:20px}
+  .d-info{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+  .d-info div{background:rgba(20,27,53,.16);border-radius:12px;padding:11px 13px}
+  .d-info small{display:block;font-size:11px;color:#dcdaff}
+  .d-info b{font-weight:500;font-size:13px}
+  .d-foot{border-top:1px solid rgba(255,255,255,.18);padding-top:16px;display:flex;align-items:center;gap:20px;flex-wrap:wrap}
+  .d-foot .tot small{display:block;font-size:11.5px;color:#e2e0ff}
+  .d-foot .tot b{font-size:19px;font-weight:600}
+  .d-foot .acts{margin-left:auto;display:flex;gap:10px;align-items:center}
+  .round{width:40px;height:40px;border-radius:50%;border:1px solid rgba(255,255,255,.45);display:grid;place-items:center;color:#fff}
+  .round:hover{background:rgba(255,255,255,.12)}
+  .round svg{width:16px;height:16px}
+  .btn-white{background:#fff;color:var(--ink);padding:11px 22px;border-radius:999px;font-weight:500;white-space:nowrap}
+  .btn-white:hover{background:var(--lavender-100)}
+  .btn-white:disabled{opacity:.6;cursor:default}
+
+  /* ===== Tables (customers / products / tailors / complaints) ===== */
+  .card{background:var(--card);border-radius:var(--r-lg);box-shadow:var(--shadow);padding:20px}
+  .card-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;gap:10px}
+  .card-head h3{font-size:16px;font-weight:600;color:var(--ink)}
+  .tbl-wrap{overflow-x:auto}
+  table{width:100%;border-collapse:collapse;min-width:720px}
+  th{text-align:left;font-weight:500;font-size:12px;color:var(--muted);padding:10px 12px;border-bottom:1px solid var(--line)}
+  td{padding:12px;border-bottom:1px solid var(--line);font-size:13.5px;color:var(--text);vertical-align:middle}
+  tr:last-child td{border-bottom:none}
+  tbody tr:hover td{background:#fafbfe}
+  .cell-person{display:flex;align-items:center;gap:10px}
+  .cell-person .avatar{width:34px;height:34px;font-size:12px}
+  .cell-person b{display:block;font-weight:500;color:var(--ink)}
+  .cell-person small{color:var(--muted);font-size:12px}
+  .pill{display:inline-block;font-size:11.5px;border-radius:999px;padding:4px 11px;font-weight:500;white-space:nowrap}
+  .p-green{background:#e6f6ef;color:var(--green)}
+  .p-amber{background:#fdf2e1;color:var(--amber)}
+  .p-red{background:#fdecec;color:var(--red)}
+  .p-violet{background:var(--lavender-100);color:var(--violet-600)}
+  .p-grey{background:var(--page);color:var(--muted)}
+  .link-btn{color:var(--violet-500);font-weight:500;font-size:13px}
+  .link-btn:hover{text-decoration:underline}
+  .mini-btns{display:flex;gap:6px}
+  .mini{padding:6px 12px;border-radius:9px;font-size:12px;font-weight:500;border:1px solid var(--line);color:var(--ink);background:#fff}
+  .mini.ok{background:var(--violet-500);color:#fff;border-color:var(--violet-500)}
+  .mini.no:hover{border-color:var(--red);color:var(--red)}
+  .grid-2{display:grid;grid-template-columns:1.6fr 1fr;gap:16px;margin-top:16px}
+  .prod-thumb{width:42px;height:52px;border-radius:9px;flex-shrink:0}
+  .toggle{width:36px;height:20px;border-radius:999px;background:var(--line);position:relative;transition:.2s}
+  .toggle::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#fff;transition:.2s;box-shadow:0 1px 2px rgba(0,0,0,.2)}
+  .toggle.on{background:var(--violet-500)}
+  .toggle.on::after{left:18px}
+  .tailor-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+  .tailor{background:var(--card);border-radius:var(--r-lg);box-shadow:var(--shadow);padding:18px;display:flex;flex-direction:column;gap:14px}
+  .tailor .top{display:flex;gap:12px;align-items:center}
+  .tailor .top .avatar{width:46px;height:46px}
+  .tailor .top b{display:block;color:var(--ink);font-weight:600}
+  .tailor .top small{color:var(--muted);font-size:12px}
+  .tailor .top .pill{margin-left:auto}
+  .tailor .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .tailor .stats div{background:var(--page);border-radius:10px;padding:9px;text-align:center}
+  .tailor .stats b{display:block;color:var(--ink);font-size:16px;font-weight:600}
+  .tailor .stats small{font-size:11px;color:var(--muted)}
+  .tailor .load{height:6px;border-radius:999px;background:var(--page);overflow:hidden}
+  .tailor .load i{display:block;height:100%;background:linear-gradient(90deg,var(--violet-400),var(--violet-500));border-radius:999px}
+  .tailor .foot{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--muted)}
+  .feed{display:flex;flex-direction:column;gap:12px}
+  .feed-item{display:flex;gap:12px;padding:12px;border-radius:14px;background:var(--page)}
+  .feed-item .avatar{width:34px;height:34px;font-size:12px}
+  .feed-item b{color:var(--ink);font-weight:500;font-size:13.5px}
+  .feed-item p{font-size:12.5px;color:var(--text);margin-top:3px;line-height:1.45}
+  .feed-item small{color:var(--muted);font-size:11.5px}
+  .stars{color:var(--violet-500);letter-spacing:1px;font-size:12px}
+
+  .toast{position:fixed;bottom:24px;left:50%;transform:translate(-50%,20px);background:var(--navy-900);color:#fff;padding:12px 20px;border-radius:14px;font-size:13px;opacity:0;transition:.3s;pointer-events:none;z-index:99;box-shadow:0 10px 30px rgba(20,27,53,.3)}
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+  .screen{display:none}
+  .screen.active{display:block;animation:fade .3s ease}
+  @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+  /* ===== Responsive ===== */
+  @media (max-width:1200px){
+    .topbar{flex-wrap:wrap}
+    .nav{order:3;flex-basis:100%;justify-content:flex-start}
+    .kpis{grid-template-columns:repeat(2,1fr)}
+    .items{grid-template-columns:repeat(2,1fr)}
+    .tailor-grid{grid-template-columns:repeat(2,1fr)}
+  }
+  @media (max-width:900px){
+    .panel{grid-template-columns:1fr}
+    .detail{margin-top:0}
+    .list{max-height:300px}
+    .grid-2{grid-template-columns:1fr}
+    .d-head{grid-template-columns:1fr 1fr}
+    .d-head > :first-child{grid-column:1/-1}
+  }
+  /* desktop: sheet wrappers are transparent */
+  .detail-wrap{display:contents}
+  .sheet-bar,.sheet-backdrop,.bottom-nav,.more-sheet{display:none}
+
+  /* ===== Phone ===== */
+  @media (max-width:640px){
+    body{font-size:13.5px;padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+    body.locked{overflow:hidden}
+    .shell{padding:10px 14px 24px}
+
+    /* top bar: brand + 2 icons only, sticky */
+    .topbar{position:sticky;top:8px;z-index:40;padding:8px 8px 8px 12px;border-radius:18px;flex-wrap:nowrap;gap:8px}
+    .brand-mark{width:32px;height:32px;border-radius:10px;font-size:16px}
+    .brand b{font-size:15px}
+    .brand small{font-size:10px}
+    .nav,.count-chip,.tools .icon-btn.hide-sm,.tools .icon-btn[title="Settings"]{display:none}
+    .tools{margin-left:auto}
+    .icon-btn,.me{width:36px;height:36px;border-radius:11px}
+
+    /* page head */
+    .page-head{margin:20px 2px 14px;align-items:flex-end}
+    .page-head .back{display:none}
+    h1{font-size:25px}
+    .sub{font-size:12.5px;line-height:1.4}
+    .head-actions .icon-btn,.head-actions .btn-ghost{display:none}
+    .btn-primary{padding:0;width:44px;height:44px;border-radius:14px;justify-content:center;font-size:0;flex-shrink:0}
+    .btn-primary svg{width:20px;height:20px}
+
+    /* KPI carousel */
+    .kpis{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:12px;margin:0 -14px;padding:2px 14px 6px;scrollbar-width:none}
+    .kpis::-webkit-scrollbar{display:none}
+    .kpi{flex:0 0 82%;scroll-snap-align:center;min-height:210px;padding:18px}
+    #prodKpis .kpi{flex:0 0 44%;min-height:auto;padding:14px}
+    #prodKpis .kpi-value{font-size:22px;margin-top:8px}
+    .kpi-value{font-size:27px}
+    .dots-row{display:flex;justify-content:center;gap:6px;margin-top:8px}
+    .dots-row i{width:6px;height:6px;border-radius:999px;background:#cfd3e6;transition:.25s}
+    .dots-row i.on{width:18px;background:var(--violet-500)}
+
+    /* filters: search on its own line, the rest swipeable */
+    .filters{flex-wrap:nowrap;overflow-x:auto;margin:16px -14px 12px;padding:0 14px 2px;gap:8px;scrollbar-width:none}
+    .filters::-webkit-scrollbar{display:none}
+    .filters .lbl{margin-right:0;flex-shrink:0;font-size:0;gap:0;background:var(--navy-900);border-radius:12px;height:40px;padding:0 12px}
+    .filters .lbl::before{content:"Filters";font-size:12.5px;color:#fff;margin-right:8px}
+    .filters .lbl span{background:var(--violet-500)}
+    .field{flex:0 0 auto;min-width:150px;height:40px}
+    .field:has(input[placeholder]){order:-1;min-width:220px}
+
+    /* split panel → list + bottom sheet */
+    .panel{grid-template-columns:1fr;padding:12px;margin-top:0;border-radius:22px;gap:0}
+    .panel-tabs{position:static;transform:none;background:rgba(255,255,255,.07);box-shadow:none;overflow-x:auto;scrollbar-width:none;margin-bottom:6px}
+    .panel-tabs::-webkit-scrollbar{display:none}
+    .panel-tabs button{color:#cfd3e6;padding:8px 13px}
+    .panel-tabs button .n{background:rgba(255,255,255,.1);color:#cfd3e6}
+    .panel-tools{display:none}
+    .list-head{padding:10px 4px;font-size:14px}
+    .list{max-height:none;overflow:visible;padding:0}
+    .row{padding:10px 8px;gap:10px}
+    .row .avatar{width:36px;height:36px}
+    .row .chip{font-size:10.5px;padding:3px 8px}
+    .row .amt{min-width:0;font-size:13px}
+    .row::after{content:"›";color:#7d84a8;font-size:20px;line-height:1;margin-left:-2px}
+    .row.active{background:transparent;color:#dfe2f0}
+    .row.active .meta small{color:#9aa1c2}
+    .row.active .chip{background:rgba(255,255,255,.08);color:#cfd3e6;font-weight:400}
+
+    .detail-wrap{display:block;position:fixed;left:0;right:0;bottom:0;z-index:70;max-height:92vh;overflow-y:auto;background:var(--navy-900);border-radius:26px 26px 0 0;padding:8px 10px calc(14px + env(safe-area-inset-bottom));transform:translateY(105%);transition:transform .32s cubic-bezier(.2,.8,.2,1);overscroll-behavior:contain}
+    .panel.open .detail-wrap{transform:none}
+    .sheet-backdrop{display:block;position:fixed;inset:0;background:rgba(20,27,53,.45);z-index:65;opacity:0;pointer-events:none;transition:.3s}
+    .panel.open .sheet-backdrop{opacity:1;pointer-events:auto}
+    .sheet-bar{display:flex;align-items:center;justify-content:space-between;padding:6px 6px 12px;color:#fff;position:relative}
+    .sheet-bar::before{content:"";position:absolute;top:0;left:50%;transform:translateX(-50%);width:40px;height:4px;border-radius:9px;background:rgba(255,255,255,.25)}
+    .sheet-bar b{font-weight:500;font-size:14px;margin-top:10px}
+    .sheet-bar button{margin-top:10px;width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.1);color:#fff;display:grid;place-items:center}
+    .sheet-bar svg{width:15px;height:15px}
+
+    .detail{margin-top:0;padding:16px;border-radius:20px;gap:14px}
+    .d-head{grid-template-columns:1fr;gap:12px}
+    .d-head > div:nth-child(2),.d-head > div:nth-child(3){background:rgba(20,27,53,.16);border-radius:14px;padding:12px}
+    .d-head .d-cap{margin-bottom:6px}
+    .d-id strong{font-size:22px}
+    .d-big{font-size:17px}
+    .items{grid-template-columns:1fr 1fr;gap:10px}
+    .item{min-height:92px;padding:13px}
+    .item .v{font-size:17px}
+    .d-info{grid-template-columns:1fr 1fr;gap:10px}
+    .d-info div:last-child{grid-column:1/-1}
+    .d-foot{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+    .d-foot .tot b{font-size:15px}
+    .d-foot .acts{grid-column:1/-1;margin:6px 0 0;width:100%}
+    .d-foot .acts .btn-white{flex:1;padding:13px}
+    .round{width:44px;height:44px;flex-shrink:0}
+
+    /* tables → stacked cards */
+    .card{padding:14px;border-radius:20px}
+    .card-head{flex-wrap:wrap}
+    .card-head .field{max-width:none!important;flex:1 1 100%!important;order:2}
+    .tbl-wrap{overflow:visible}
+    table{min-width:0}
+    thead{display:none}
+    tbody,tr,td{display:block}
+    tr{display:grid;grid-template-columns:1fr 1fr;gap:10px 12px;padding:14px;border:1px solid var(--line);border-radius:16px;margin-bottom:10px}
+    tr:last-child{margin-bottom:0}
+    td{padding:0;border:none!important;font-size:13px}
+    td::before{content:attr(data-label);display:block;font-size:11px;color:var(--muted);margin-bottom:2px}
+    td:first-child,td[data-label=""]{grid-column:1/-1}
+    td:first-child::before,td[data-label=""]::before{display:none}
+    tbody tr:hover td{background:none}
+    td[data-label=""] .mini-btns{display:grid;grid-template-columns:1fr 1fr}
+    td[data-label=""] .mini{padding:10px}
+    td[data-label=""] .link-btn{width:100%;padding:10px;border-radius:10px;background:var(--lavender-100);text-align:center}
+    td[colspan]{grid-column:1/-1}
+    .grid-2{gap:12px}
+    .tailor-grid{grid-template-columns:1fr;gap:12px}
+
+    /* bottom tab bar */
+    .bottom-nav{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:60;background:var(--navy-900);border-radius:22px;padding:7px;box-shadow:0 12px 30px rgba(20,27,53,.35)}
+    .bottom-nav button{display:flex;flex-direction:column;align-items:center;gap:3px;padding:7px 0;border-radius:16px;color:#9aa1c2;font-size:10.5px;position:relative}
+    .bottom-nav button svg{width:20px;height:20px}
+    .bottom-nav button.active{background:var(--violet-500);color:#fff}
+    .bottom-nav .badge{position:absolute;top:3px;right:calc(50% - 18px);min-width:16px;height:16px;border-radius:9px;background:var(--red);color:#fff;font-size:9.5px;display:grid;place-items:center;padding:0 4px;border:2px solid var(--navy-900)}
+
+    .more-sheet{display:block;position:fixed;left:0;right:0;bottom:0;z-index:80;background:var(--card);border-radius:26px 26px 0 0;padding:10px 16px calc(20px + env(safe-area-inset-bottom));transform:translateY(105%);transition:transform .32s cubic-bezier(.2,.8,.2,1)}
+    .more-sheet.open{transform:none}
+    .more-sheet .grab{width:40px;height:4px;border-radius:9px;background:var(--line);margin:0 auto 14px}
+    .more-sheet h4{font-size:15px;color:var(--ink);font-weight:600;margin:0 4px 12px}
+    .more-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+    .more-grid button{background:var(--page);border-radius:16px;padding:14px 6px;display:flex;flex-direction:column;align-items:center;gap:8px;font-size:12px;color:var(--ink);position:relative}
+    .more-grid button.active{background:var(--lavender-100);color:var(--violet-600)}
+    .more-grid .ic{width:38px;height:38px;border-radius:12px;background:#fff;display:grid;place-items:center;color:var(--violet-500)}
+    .more-grid svg{width:18px;height:18px}
+    .more-grid .cnt{position:absolute;top:8px;right:10px;font-size:10px;background:var(--red);color:#fff;border-radius:9px;padding:1px 6px}
+    .more-back{display:block;position:fixed;inset:0;background:rgba(20,27,53,.45);z-index:75;opacity:0;pointer-events:none;transition:.3s}
+    .more-back.open{opacity:1;pointer-events:auto}
+
+    .toast{bottom:calc(92px + env(safe-area-inset-bottom));width:max-content;max-width:calc(100% - 32px)}
+  }
+  @media (min-width:641px){ .more-back{display:none} .dots-row{display:none} }
+</style>
+</head>
+<body>
+<div class="shell">
+
+  <!-- ===== Top bar ===== -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark">F</div>
+      <div><b>FAKIRE</b><small>Admin · Tailored for you</small></div>
+    </div>
+    <div class="count-chip" title="Pending actions">23</div>
+    <nav class="nav">
+      <div class="nav-pill" id="nav">
+        <button data-screen="overview" class="active">Overview</button>
+        <button data-screen="orders">Orders</button>
+        <button data-screen="stitch">Stitch Orders</button>
+        <button data-screen="products">Products</button>
+        <button data-screen="customers">Customers</button>
+        <button data-screen="tailors">Tailors</button>
+        <button data-screen="complaints">Complaints</button>
+      </div>
+    </nav>
+    <div class="tools">
+      <button class="icon-btn hide-sm" title="Categories"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/></svg></button>
+      <button class="icon-btn hide-sm" title="Delivery boys"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7"/><circle cx="7" cy="18" r="1.8"/><circle cx="17" cy="18" r="1.8"/></svg></button>
+      <button class="icon-btn hide-sm" title="Content"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 3h9l4 4v14H6z"/><path d="M9 12h7M9 16h5"/></svg></button>
+      <button class="icon-btn" title="Notifications"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 16V11a6 6 0 1 1 12 0v5l1.5 2h-15z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg><span class="dot"></span></button>
+      <button class="icon-btn" title="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+      <div class="me">A</div>
+    </div>
+  </header>
+
+  <!-- ================= OVERVIEW ================= -->
+  <section class="screen active" id="screen-overview">
+    <div class="page-head">
+      <div class="left">
+        <div>
+          <h1>Dashboard</h1>
+          <p class="sub">Everything happening across the shop and the stitching studio today.</p>
+        </div>
+      </div>
+      <div class="head-actions">
+        <button class="icon-btn" title="Filters"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg></button>
+        <button class="btn-primary" data-go="products"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>Add product</button>
+      </div>
+    </div>
+
+    <div class="kpis">
+      <div class="kpi">
+        <div class="kpi-top"><span class="kpi-label">Needs your attention</span><span class="kpi-ic ic-red"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v6M12 16.5v.5"/></svg></span></div>
+        <div class="kpi-value">23 <small>items</small></div>
+        <div class="delta"><b class="bad">↑ 5</b> since yesterday</div>
+        <div class="pending-grid kpi-foot">
+          <button data-go="stitch">Bookings <b>9</b></button>
+          <button data-go="tailors">Tailors <b>3</b></button>
+          <button data-go="complaints">Reviews <b>6</b></button>
+          <button data-go="complaints">Complaints <b>5</b></button>
+        </div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-top"><span class="kpi-label">Revenue · Nov 2026</span><span class="kpi-ic ic-violet"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M9 3v4M15 3v4"/></svg></span></div>
+        <div class="kpi-value"><span class="cur">₹</span>2,48,650</div>
+        <div class="delta"><b class="up">↑ 12.4%</b> from last month</div>
+        <div class="bars kpi-foot" id="revBars"></div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-top"><span class="kpi-label">Avg. stitch turnaround</span><span class="kpi-ic ic-green"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span></div>
+        <div class="kpi-value">6 <small>days</small></div>
+        <div class="delta"><b class="down">↓ 1.5 days</b> from last month</div>
+        <svg class="line-chart kpi-foot" viewBox="0 0 240 96" preserveAspectRatio="none">
+          <defs><linearGradient id="lg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8a83e6" stop-opacity=".35"/><stop offset="1" stop-color="#8a83e6" stop-opacity="0"/></linearGradient></defs>
+          <path d="M0 80 L24 74 L48 78 L72 64 L96 66 L120 58 L144 60 L168 44 L192 40 L216 26 L240 12 L240 96 L0 96Z" fill="url(#lg)"/>
+          <polyline points="0,80 24,74 48,78 72,64 96,66 120,58 144,60 168,44 192,40 216,26 240,12" fill="none" stroke="#6b63c9" stroke-width="2"/>
+          <g fill="#fff" stroke="#6b63c9" stroke-width="2"><circle cx="72" cy="64" r="3"/><circle cx="120" cy="58" r="3"/><circle cx="168" cy="44" r="3"/><circle cx="216" cy="26" r="3"/></g>
+        </svg>
+      </div>
+      <div class="kpi">
+        <div class="kpi-top"><span class="kpi-label">Orders in flight</span></div>
+        <button class="corner" data-go="orders" title="Open orders"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17L17 7M9 7h8v8"/></svg></button>
+        <div class="kpi-value">38</div>
+        <div style="margin-top:6px"><span class="tag">Today</span></div>
+        <div class="status-stack kpi-foot">
+          <div class="stack-card"><b>14</b>Pending</div>
+          <div class="stack-card hl"><b>17</b>Shipped</div>
+          <div class="stack-card"><b>7</b>Out for delivery</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="filters">
+      <div class="lbl">Active filters <span>2</span></div>
+      <label class="field"><select><option>All customers</option><option>New this month</option><option>Repeat customers</option></select><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg></label>
+      <label class="field"><select><option>All statuses</option><option>Pending</option><option>Confirmed</option><option>Shipped</option><option>Delivered</option></select><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg></label>
+      <label class="field"><input value="1 Nov 2026" aria-label="From"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M9 3v4M15 3v4"/></svg></label>
+      <label class="field"><input value="30 Nov 2026" aria-label="To"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M9 3v4M15 3v4"/></svg></label>
+      <label class="field"><input placeholder="Enter order #" aria-label="Search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4-4"/></svg></label>
+    </div>
+
+    <div id="overviewPanel"></div>
+  </section>
+
+  <!-- ================= ORDERS ================= -->
+  <section class="screen" id="screen-orders">
+    <div class="page-head">
+      <div class="left">
+        <button class="back" data-go="overview"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 6l-6 6 6 6M9 12h11"/></svg></button>
+        <div><h1>Orders</h1><p class="sub">Ready-made product orders — track, ship and confirm delivery with OTP.</p></div>
+      </div>
+      <div class="head-actions">
+        <button class="btn-ghost">Export CSV</button>
+      </div>
+    </div>
+    <div class="filters">
+      <div class="lbl">Active filters <span>1</span></div>
+      <label class="field"><select><option>All payment modes</option><option>Online</option><option>COD</option></select><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg></label>
+      <label class="field"><select><option>All delivery boys</option><option>Ravi K.</option><option>Sameer A.</option></select><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg></label>
+      <label class="field"><input value="November 2026" aria-label="Month"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M9 3v4M15 3v4"/></svg></label>
+      <label class="field"><input placeholder="Search name, phone, order #" aria-label="Search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4-4"/></svg></label>
+    </div>
+    <div id="ordersPanel"></div>
+  </section>
+
+  <!-- ================= STITCH ORDERS ================= -->
+  <section class="screen" id="screen-stitch">
+    <div class="page-head">
+      <div class="left">
+        <button class="back" data-go="overview"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 6l-6 6 6 6M9 12h11"/></svg></button>
+        <div><h1>Stitch Orders</h1><p class="sub">Home-visit bookings, measurements and stitching progress — Lucknow only.</p></div>
+      </div>
+      <div class="head-actions">
+        <button class="btn-primary"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>New booking</button>
+      </div>
+    </div>
+    <div class="filters">
+      <div class="lbl">Active filters <span>2</span></div>
+      <label class="field"><select><option>All tailors</option><option>Imran Qureshi</option><option>Sunita Verma</option><option>Unassigned</option></select><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg></label>
+      <label class="field"><select><option>Men &amp; Women</option><option>Men</option><option>Women</option></select><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg></label>
+      <label class="field"><select><option>Visit: any</option><option>Visit completed</option><option>Visit pending</option></select><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg></label>
+      <label class="field"><input placeholder="Search booking #" aria-label="Search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4-4"/></svg></label>
+    </div>
+    <div id="stitchPanel"></div>
+  </section>
+
+  <!-- ================= PRODUCTS ================= -->
+  <section class="screen" id="screen-products">
+    <div class="page-head">
+      <div class="left">
+        <button class="back" data-go="overview"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 6l-6 6 6 6M9 12h11"/></svg></button>
+        <div><h1>Products</h1><p class="sub">Catalogue, stock and visibility on the storefront.</p></div>
+      </div>
+      <div class="head-actions">
+        <button class="btn-ghost">Categories</button>
+        <button class="btn-primary"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>Add product</button>
+      </div>
+    </div>
+    <div class="kpis" style="grid-template-columns:repeat(4,1fr)" id="prodKpis"></div>
+    <div class="card" style="margin-top:16px">
+      <div class="card-head"><h3>All products</h3><label class="field" style="max-width:280px;flex:0 1 280px"><input placeholder="Search products" aria-label="Search products"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4-4"/></svg></label></div>
+      <div class="tbl-wrap"><table><thead><tr><th>Product</th><th>Category</th><th>Price</th><th>Stock</th><th>Rating</th><th>Visible</th><th></th></tr></thead><tbody id="prodRows"></tbody></table></div>
+    </div>
+  </section>
+
+  <!-- ================= CUSTOMERS ================= -->
+  <section class="screen" id="screen-customers">
+    <div class="page-head">
+      <div class="left">
+        <button class="back" data-go="overview"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 6l-6 6 6 6M9 12h11"/></svg></button>
+        <div><h1>Customers</h1><p class="sub">Everyone who has shopped or booked a stitching visit.</p></div>
+      </div>
+      <div class="head-actions"><button class="btn-ghost">Export CSV</button></div>
+    </div>
+    <div class="card">
+      <div class="card-head"><h3>1,284 customers</h3><label class="field" style="max-width:280px;flex:0 1 280px"><input placeholder="Search name or phone" aria-label="Search customers"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4-4"/></svg></label></div>
+      <div class="tbl-wrap"><table><thead><tr><th>Customer</th><th>Phone</th><th>Area</th><th>Orders</th><th>Stitch orders</th><th>Total spent</th><th>Joined</th><th></th></tr></thead><tbody id="custRows"></tbody></table></div>
+    </div>
+  </section>
+
+  <!-- ================= TAILORS ================= -->
+  <section class="screen" id="screen-tailors">
+    <div class="page-head">
+      <div class="left">
+        <button class="back" data-go="overview"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 6l-6 6 6 6M9 12h11"/></svg></button>
+        <div><h1>Tailors</h1><p class="sub">Approve new tailors and balance the stitching workload.</p></div>
+      </div>
+      <div class="head-actions"><button class="btn-ghost">Delivery boys</button></div>
+    </div>
+    <div class="card" style="margin-bottom:16px">
+      <div class="card-head"><h3>Waiting for approval</h3><span class="pill p-amber">3 pending</span></div>
+      <div class="tbl-wrap"><table><thead><tr><th>Tailor</th><th>Phone</th><th>Speciality</th><th>Experience</th><th>Applied</th><th></th></tr></thead><tbody id="pendingTailors"></tbody></table></div>
+    </div>
+    <div class="tailor-grid" id="tailorCards"></div>
+  </section>
+
+  <!-- ================= COMPLAINTS ================= -->
+  <section class="screen" id="screen-complaints">
+    <div class="page-head">
+      <div class="left">
+        <button class="back" data-go="overview"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 6l-6 6 6 6M9 12h11"/></svg></button>
+        <div><h1>Complaints &amp; Feedback</h1><p class="sub">Resolve issues and moderate ratings before they go public.</p></div>
+      </div>
+    </div>
+    <div class="grid-2" style="margin-top:0">
+      <div class="card">
+        <div class="card-head"><h3>Complaints</h3><span class="pill p-red">5 open</span></div>
+        <div class="tbl-wrap"><table><thead><tr><th>Customer</th><th>Against</th><th>Issue</th><th>Status</th><th>Raised</th></tr></thead><tbody id="complaintRows"></tbody></table></div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h3>Ratings to moderate</h3><span class="pill p-violet">6 pending</span></div>
+        <div class="feed" id="feedbackFeed"></div>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<!-- ===== Phone: bottom tab bar + More sheet ===== -->
+<nav class="bottom-nav" id="bottomNav">
+  <button data-screen="overview" class="active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6h-6v6H5a1 1 0 0 1-1-1z"/></svg>Home</button>
+  <button data-screen="orders"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 8h14l-1 12H6z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>Orders<span class="badge">14</span></button>
+  <button data-screen="stitch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="6" cy="7" r="2.5"/><circle cx="6" cy="17" r="2.5"/><path d="M8 8.5L20 17M8 15.5L20 7"/></svg>Stitch<span class="badge">9</span></button>
+  <button data-screen="products"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 3l3 2 3-2 5 3-2 4-2-1v12H8V9l-2 1-2-4z"/></svg>Products</button>
+  <button data-more><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/></svg>More<span class="badge">8</span></button>
+</nav>
+<div class="more-back" id="moreBack"></div>
+<div class="more-sheet" id="moreSheet" role="dialog" aria-label="More sections">
+  <div class="grab"></div>
+  <h4>More</h4>
+  <div class="more-grid">
+    <button data-screen="customers"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="8" r="3.5"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M16 4.5a3.5 3.5 0 0 1 0 7M21 20c0-2.6-1.6-4.8-4-5.6"/></svg></span>Customers</button>
+    <button data-screen="tailors"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8"/></svg></span>Tailors<span class="cnt">3</span></button>
+    <button data-screen="complaints"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 5h16v11H9l-5 4z"/><path d="M12 8v3M12 13.5v.5"/></svg></span>Complaints<span class="cnt">5</span></button>
+    <button data-soon><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/></svg></span>Categories</button>
+    <button data-soon><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7"/><circle cx="7" cy="18" r="1.8"/><circle cx="17" cy="18" r="1.8"/></svg></span>Delivery boys</button>
+    <button data-soon><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 3h9l4 4v14H6z"/><path d="M9 12h7M9 16h5"/></svg></span>Content</button>
+    <button data-soon><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 16V11a6 6 0 1 1 12 0v5l1.5 2h-15z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg></span>Notifications</button>
+    <button data-soon><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3l7 4v5c0 4.5-3 8-7 9-4-1-7-4.5-7-9V7z"/></svg></span>Reviews</button>
+    <button data-soon><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg></span>Settings</button>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ---------- Mock data (shaped like the Prisma models) ---------- */
+const AV = ['#c8c5f2','#f6d7c3','#cfe8dc','#f3d2e0','#d5e3f6','#efe3b8'];
+const ini = n => n.split(' ').map(w=>w[0]).slice(0,2).join('');
+const av = (n,i) => `<div class="avatar" style="background:${AV[i%AV.length]}">${ini(n)}</div>`;
+const inr = v => '₹' + Number(v).toLocaleString('en-IN');
+const ARROW = '<span class="arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17L17 7M9 7h8v8"/></svg></span>';
+
+const ORDERS = [
+  {no:'FK-1001',name:'Ayesha Siddiqui',phone:'98390 11204',area:'Gomti Nagar',status:'pending',pay:'Online · Paid',ago:'2 hours ago',items:[['Chikankari Kurta Set','M · 1',3490],['Cotton Palazzo','M · 1',1290],['Mulmul Dupatta','Free · 1',890]],discount:300,boy:'—'},
+  {no:'FK-1002',name:'Rohit Srivastava',phone:'94150 77812',area:'Hazratganj',status:'confirmed',pay:'COD',ago:'5 hours ago',items:[['Linen Pathani Suit','L · 1',4290],['Nehru Jacket','L · 1',2690]],discount:0,boy:'—'},
+  {no:'FK-1003',name:'Fatima Rizvi',phone:'99360 44521',area:'Aminabad',status:'shipped',pay:'Online · Paid',ago:'Yesterday',items:[['Anarkali Gown','S · 1',5990],['Embroidered Potli','— · 1',790],['Silk Dupatta','Free · 1',1490]],discount:500,boy:'Ravi K.'},
+  {no:'FK-1004',name:'Neha Kapoor',phone:'90054 66310',area:'Indira Nagar',status:'out_for_delivery',pay:'COD',ago:'Yesterday',items:[['Lucknowi Saree','Free · 1',6490]],discount:0,boy:'Sameer A.'},
+  {no:'FK-1005',name:'Arjun Mehta',phone:'98071 22390',area:'Aliganj',status:'delivered',pay:'Online · Paid',ago:'3 days ago',items:[['Chikan Kurta','XL · 2',2490],['Churidar','XL · 2',790]],discount:200,boy:'Ravi K.'},
+  {no:'FK-1006',name:'Zoya Khan',phone:'97946 01183',area:'Mahanagar',status:'pending',pay:'Online · Paid',ago:'3 hours ago',items:[['Sharara Set','M · 1',4890],['Jhumka Pair','— · 1',690]],discount:0,boy:'—'},
+  {no:'FK-1007',name:'Vikas Tiwari',phone:'93359 87120',area:'Chowk',status:'cancelled',pay:'COD',ago:'4 days ago',items:[['Bandhgala Jacket','L · 1',5490]],discount:0,boy:'—'},
+];
+const ORDER_FLOW = {pending:['confirmed','Confirm order'],confirmed:['shipped','Mark shipped'],shipped:['out_for_delivery','Send out for delivery'],out_for_delivery:['delivered','Verify delivery OTP'],delivered:[null,'Delivered'],cancelled:[null,'Cancelled']};
+const label = s => s.replace(/_/g,' ').replace(/^\w/,c=>c.toUpperCase());
+
+const STITCH = [
+  {no:'ST-2041',name:'Sana Parveen',phone:'98380 55120',area:'Gomti Nagar',booking:'requested',status:'not_started',garment:'Women · Anarkali Suit',tailor:null,visit:'1 Dec · 11:00 AM',visited:false,charge:2200,advance:0,meas:{Bust:'36"',Waist:'30"',Length:'48"',Sleeve:'18"'},ago:'In 1 day'},
+  {no:'ST-2040',name:'Mohit Agarwal',phone:'94505 12870',area:'Indira Nagar',booking:'accepted',status:'not_started',garment:'Men · Pathani Suit',tailor:'Imran Qureshi',visit:'30 Nov · 5:00 PM',visited:false,charge:1800,advance:500,meas:{Chest:'40"',Waist:'34"',Length:'42"',Shoulder:'18"'},ago:'Today'},
+  {no:'ST-2038',name:'Rukhsar Bano',phone:'99190 33452',area:'Aminabad',booking:'accepted',status:'in_progress',garment:'Women · Sharara Set',tailor:'Sunita Verma',visit:'27 Nov · 12:00 PM',visited:true,charge:2600,advance:1000,meas:{Bust:'34"',Waist:'28"',Length:'40"',Hip:'38"'},ago:'Due in 3 days'},
+  {no:'ST-2035',name:'Kabir Saxena',phone:'90443 78216',area:'Hazratganj',booking:'accepted',status:'ready',garment:'Men · Sherwani',tailor:'Imran Qureshi',visit:'22 Nov · 4:00 PM',visited:true,charge:5400,advance:2000,meas:{Chest:'42"',Waist:'36"',Length:'44"',Shoulder:'19"'},ago:'Ready'},
+  {no:'ST-2031',name:'Priya Shukla',phone:'97210 64480',area:'Aliganj',booking:'accepted',status:'delivered',garment:'Women · Blouse',tailor:'Sunita Verma',visit:'18 Nov · 10:30 AM',visited:true,charge:900,advance:900,meas:{Bust:'35"',Waist:'29"',Length:'15"',Sleeve:'10"'},ago:'Delivered'},
+  {no:'ST-2030',name:'Danish Ali',phone:'93050 21719',area:'Chowk',booking:'rejected',status:'not_started',garment:'Men · Kurta Pajama',tailor:null,visit:'17 Nov · 6:00 PM',visited:false,charge:1200,advance:0,meas:{},ago:'Outside area'},
+];
+const TAILORS = ['Imran Qureshi','Sunita Verma','Rakesh Yadav','Nazia Fatima'];
+
+/* ---------- Split panel (shared by Overview / Orders / Stitch) ---------- */
+function makePanel(mount, cfg){
+  const st = {tab: cfg.tabs[0].key, sel: null, open: false};
+  const el = document.getElementById(mount);
+  function rows(){ return cfg.data.filter(cfg.tabs.find(t=>t.key===st.tab).f); }
+  function render(){
+    const list = rows();
+    if(!list.find(r=>r[cfg.key]===st.sel)) st.sel = list[0] ? list[0][cfg.key] : null;
+    const cur = cfg.data.find(r=>r[cfg.key]===st.sel);
+    el.innerHTML = `
+      <div class="panel ${st.open && cur ? 'open' : ''}">
+        <div class="panel-tabs">${cfg.tabs.map(t=>`<button data-tab="${t.key}" class="${t.key===st.tab?'active':''}">${t.label}${t.key===cfg.tabs[0].key?'':` <span class="n">${cfg.data.filter(t.f).length}</span>`}</button>`).join('')}</div>
+        <div class="panel-tools"><button title="Print"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M7 9V4h10v5M7 17H5a1 1 0 0 1-1-1v-6a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1h-2"/><rect x="7" y="14" width="10" height="6"/></svg></button><button title="More"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="12" cy="19" r="1.6"/></svg></button></div>
+        <div>
+          <div class="list-head">${cfg.title}</div>
+          <div class="list">${list.length? list.map((r,i)=>`
+            <button class="row ${r[cfg.key]===st.sel?'active':''}" data-sel="${r[cfg.key]}">
+              ${av(r.name,cfg.data.indexOf(r))}
+              <div class="meta"><b># ${r[cfg.key]}</b><small>${r.ago}</small></div>
+              <span class="chip">${cfg.chip(r)}</span>
+              <span class="amt">${cfg.amount(r)}</span>
+            </button>`).join('') : '<div class="empty">Nothing here right now.</div>'}
+          </div>
+        </div>
+        <div class="sheet-backdrop" data-close></div>
+        <div class="detail-wrap">
+          <div class="sheet-bar"><b>${cur ? '# '+cur[cfg.key] : ''}</b><button data-close aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+          ${cur ? cfg.detail(cur, render) : '<div class="detail"><div class="empty" style="color:#e2e0ff">Select a row to see details.</div></div>'}
+        </div>
+      </div>`;
+    document.body.classList.toggle('locked', !!document.querySelector('.screen.active .panel.open'));
+    el.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{st.tab=b.dataset.tab;st.open=false;render();});
+    el.querySelectorAll('[data-sel]').forEach(b=>b.onclick=()=>{st.sel=b.dataset.sel;st.open=isPhone();render();});
+    el.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>{st.open=false;render();});
+    swipeToClose(el.querySelector('.detail-wrap'), ()=>{st.open=false;render();});
+    cfg.bind && cur && cfg.bind(el, cur, render);
+  }
+  render();
+  render.close = ()=>{ if(st.open){ st.open=false; render(); } };
+  return render;
+}
+const isPhone = ()=>matchMedia('(max-width:640px)').matches;
+function swipeToClose(sheet, onClose){
+  if(!sheet) return; let y0=null, dy=0;
+  sheet.addEventListener('touchstart',e=>{ if(sheet.scrollTop>0) return; y0=e.touches[0].clientY; dy=0; sheet.style.transition='none'; },{passive:true});
+  sheet.addEventListener('touchmove',e=>{ if(y0===null) return; dy=Math.max(0,e.touches[0].clientY-y0); sheet.style.transform=`translateY(${dy}px)`; },{passive:true});
+  sheet.addEventListener('touchend',()=>{ if(y0===null) return; sheet.style.transition=''; sheet.style.transform=''; y0=null; if(dy>110) onClose(); });
+}
+
+/* ----- Order detail ----- */
+const orderTotals = o => { const sub=o.items.reduce((s,i)=>s+i[2]*(+i[1].split('· ')[1]||1),0); return {sub, net:sub-o.discount}; };
+function orderDetail(o){
+  const t = orderTotals(o); const next = ORDER_FLOW[o.status];
+  return `<div class="detail">
+    <div class="d-head">
+      <div><div class="d-cap">Order details</div><div class="d-id"><strong># ${o.no}</strong><span class="d-chip">${label(o.status)}</span></div></div>
+      <div><div class="d-cap">Payment</div><div class="d-big">${o.pay.split(' · ')[0]}<small>${o.pay.includes('Paid')?'Paid':'Collect on delivery'}</small></div></div>
+      <div><div class="d-cap">Customer</div><div class="person">${av(o.name,ORDERS.indexOf(o))}<div><b>${o.name}</b><small>${o.phone} · ${o.area}</small></div></div></div>
+    </div>
+    <div class="items">
+      ${o.items.map(i=>`<div class="item">${ARROW}<div class="v"><span class="cur">₹</span>${i[2].toLocaleString('en-IN')}</div><div><div class="n">${i[0]}</div><div class="q">Size ${i[1].replace(' · ',' · Qty ')}</div></div></div>`).join('')}
+      <div class="item add"><span class="plus">+</span><span class="n">Add note</span></div>
+    </div>
+    <div class="d-info">
+      <div><small>Delivery boy</small><b>${o.boy}</b></div>
+      <div><small>Delivery OTP</small><b>${o.status==='out_for_delivery'?'Sent to customer':o.status==='delivered'?'Verified ✓':'Generated on dispatch'}</b></div>
+      <div><small>Placed</small><b>${o.ago}</b></div>
+    </div>
+    <div class="d-foot">
+      <div class="tot"><small>Sub total</small><b>${inr(t.sub)}</b></div>
+      <div class="tot"><small>Discount</small><b>${inr(o.discount)}</b></div>
+      <div class="tot"><small>Net amount</small><b>${inr(t.net)}</b></div>
+      <div class="acts">
+        <button class="round" title="Download invoice"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></button>
+        <button class="round" title="Cancel order" data-cancel><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+        <button class="btn-white" data-next ${next[0]?'':'disabled'}>${next[1]}</button>
+      </div>
+    </div>
+  </div>`;
+}
+function orderBind(el,o,render){
+  const n = el.querySelector('[data-next]');
+  if(n) n.onclick=()=>{const nx=ORDER_FLOW[o.status][0]; if(!nx) return; o.status=nx; toast(`${o.no} → ${label(nx)}`); renderAll();};
+  const c = el.querySelector('[data-cancel]');
+  if(c) c.onclick=()=>{ if(['delivered','cancelled'].includes(o.status)) return; o.status='cancelled'; toast(`${o.no} cancelled`); renderAll();};
+}
+const orderTabs = [
+  {key:'all',label:'All orders',f:()=>true},
+  {key:'pending',label:'Pending',f:o=>['pending','confirmed'].includes(o.status)},
+  {key:'transit',label:'In transit',f:o=>['shipped','out_for_delivery'].includes(o.status)},
+  {key:'done',label:'Delivered',f:o=>o.status==='delivered'},
+];
+const orderCfg = (title)=>({title,data:ORDERS,key:'no',tabs:orderTabs,chip:o=>label(o.status),amount:o=>inr(orderTotals(o).net),detail:orderDetail,bind:orderBind});
+
+/* ----- Stitch detail ----- */
+function stitchDetail(s){
+  const bal = s.charge - s.advance;
+  let action, actionLbl;
+  if(s.booking==='requested'){action='accept';actionLbl='Accept booking';}
+  else if(s.booking==='rejected'){action=null;actionLbl='Rejected';}
+  else if(!s.visited){action='visit';actionLbl='Mark visit completed';}
+  else if(s.status==='in_progress'){action='ready';actionLbl='Mark ready';}
+  else if(s.status==='ready'){action='deliver';actionLbl='Verify delivery OTP';}
+  else if(s.status==='delivered'){action=null;actionLbl='Delivered';}
+  else {action='start';actionLbl='Start stitching';}
+  const m = Object.entries(s.meas);
+  return `<div class="detail">
+    <div class="d-head">
+      <div><div class="d-cap">Booking details</div><div class="d-id"><strong># ${s.no}</strong><span class="d-chip">${label(s.booking)}</span><span class="d-chip">${label(s.status)}</span></div></div>
+      <div><div class="d-cap">Garment</div><div class="d-big">${s.garment.split(' · ')[1]}<small>${s.garment.split(' · ')[0]}</small></div></div>
+      <div><div class="d-cap">Customer</div><div class="person">${av(s.name,STITCH.indexOf(s))}<div><b>${s.name}</b><small>${s.phone} · ${s.area}</small></div></div></div>
+    </div>
+    <div class="items">
+      ${m.length? m.map(([k,v])=>`<div class="item">${ARROW}<div class="v">${v}</div><div class="n">${k}</div></div>`).join('') : '<div class="item" style="grid-column:span 3"><div class="n">No measurements yet — tailor adds them at the visit.</div></div>'}
+      ${m.length && m.length<4 ? '' : ''}
+    </div>
+    <div class="d-info">
+      <div><small>Assigned tailor</small><b>${s.tailor ? s.tailor : `<select data-assign style="background:transparent;border:none;color:#fff;font-weight:500;outline:none;cursor:pointer"><option style="color:#1b2240">Assign tailor ▾</option>${TAILORS.map(t=>`<option style="color:#1b2240">${t}</option>`).join('')}</select>`}</b></div>
+      <div><small>Home visit</small><b>${s.visit}</b></div>
+      <div><small>Visit status</small><b>${s.visited?'Completed ✓':'Pending'}</b></div>
+    </div>
+    <div class="d-foot">
+      <div class="tot"><small>Stitching charge</small><b>${inr(s.charge)}</b></div>
+      <div class="tot"><small>Advance</small><b>${inr(s.advance)}</b></div>
+      <div class="tot"><small>Balance due</small><b>${inr(bal)}</b></div>
+      <div class="acts">
+        <button class="round" title="Edit measurements"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg></button>
+        ${s.booking==='requested'?`<button class="round" title="Reject booking" data-reject><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 6l12 12M18 6L6 18"/></svg></button>`:''}
+        <button class="btn-white" data-act="${action||''}" ${action?'':'disabled'}>${actionLbl}</button>
+      </div>
+    </div>
+  </div>`;
+}
+function stitchBind(el,s){
+  const a = el.querySelector('[data-act]');
+  if(a) a.onclick=()=>{
+    const act=a.dataset.act; if(!act) return;
+    if(act==='accept'){ if(!s.tailor){toast('Assign a tailor first');return;} s.booking='accepted'; }
+    if(act==='visit') s.visited=true;
+    if(act==='start') s.status='in_progress';
+    if(act==='ready') s.status='ready';
+    if(act==='deliver') s.status='delivered';
+    toast(`${s.no} updated`); renderAll();
+  };
+  const r = el.querySelector('[data-reject]');
+  if(r) r.onclick=()=>{s.booking='rejected'; toast(`${s.no} rejected`); renderAll();};
+  const sel = el.querySelector('[data-assign]');
+  if(sel) sel.onchange=()=>{ if(sel.selectedIndex>0){ s.tailor=sel.value; toast(`${sel.value} assigned to ${s.no}`); renderAll(); } };
+}
+const stitchCfg = {title:'Stitch bookings',data:STITCH,key:'no',
+  tabs:[
+    {key:'all',label:'All bookings',f:()=>true},
+    {key:'req',label:'Requested',f:s=>s.booking==='requested'},
+    {key:'prog',label:'In progress',f:s=>s.booking==='accepted'&&s.status!=='delivered'},
+    {key:'done',label:'Delivered',f:s=>s.status==='delivered'},
+  ],
+  chip:s=>s.booking==='accepted'?label(s.status):label(s.booking),
+  amount:s=>inr(s.charge), detail:stitchDetail, bind:stitchBind};
+
+/* ---------- Static screens ---------- */
+function revBars(){
+  const d=[['Jun',52],['Jul',61],['Aug',58],['Sep',74],['Oct',69],['Nov',92]];
+  document.getElementById('revBars').innerHTML=d.map((b,i)=>`<div class="bar ${i===d.length-1?'hi':''}"><i style="height:${b[1]}%"></i><span>${b[0]}</span></div>`).join('');
+}
+const PRODUCTS=[
+  ['Chikankari Kurta Set','Women · Kurta Sets',3490,24,4.8,true,'#e9d8f2'],
+  ['Linen Pathani Suit','Men · Suits',4290,11,4.6,true,'#d8e2f2'],
+  ['Anarkali Gown','Women · Gowns',5990,3,4.9,true,'#f2d8e1'],
+  ['Lucknowi Saree','Women · Sarees',6490,0,4.7,false,'#f2ead8'],
+  ['Nehru Jacket','Men · Jackets',2690,18,4.5,true,'#d8f0e6'],
+  ['Sharara Set','Women · Sharara',4890,7,4.8,true,'#e2def7'],
+];
+function renderProducts(){
+  const k=[['Live products','142','ic-violet'],['Low stock','9','ic-red'],['Out of stock','4','ic-red'],['Avg. rating','4.7 ★','ic-green']];
+  document.getElementById('prodKpis').innerHTML=k.map(x=>`<div class="kpi" style="min-height:auto"><div class="kpi-top"><span class="kpi-label">${x[0]}</span><span class="kpi-ic ${x[2]}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8"/></svg></span></div><div class="kpi-value">${x[1]}</div></div>`).join('');
+  document.getElementById('prodRows').innerHTML=PRODUCTS.map((p,i)=>`<tr>
+    <td><div class="cell-person"><div class="prod-thumb" style="background:linear-gradient(160deg,${p[6]},#fff)"></div><div><b>${p[0]}</b><small>SKU FK-P${300+i}</small></div></div></td>
+    <td>${p[1]}</td><td>${inr(p[2])}</td>
+    <td><span class="pill ${p[3]===0?'p-red':p[3]<10?'p-amber':'p-green'}">${p[3]===0?'Out of stock':p[3]+' in stock'}</span></td>
+    <td><span class="stars">★</span> ${p[4]}</td>
+    <td><button class="toggle ${p[5]?'on':''}" data-pi="${i}" aria-label="Toggle visibility"></button></td>
+    <td><button class="link-btn">Edit</button></td></tr>`).join('');
+  document.querySelectorAll('[data-pi]').forEach(b=>b.onclick=()=>{const p=PRODUCTS[b.dataset.pi];p[5]=!p[5];b.classList.toggle('on');toast(`${p[0]} ${p[5]?'visible':'hidden'} on storefront`);});
+}
+function renderCustomers(){
+  const C=[['Ayesha Siddiqui','98390 11204','Gomti Nagar',6,2,28450,'Mar 2025'],['Rohit Srivastava','94150 77812','Hazratganj',3,1,12980,'Jun 2025'],['Fatima Rizvi','99360 44521','Aminabad',9,4,46200,'Nov 2024'],['Neha Kapoor','90054 66310','Indira Nagar',2,0,8790,'Aug 2026'],['Kabir Saxena','90443 78216','Hazratganj',1,3,17600,'Feb 2026'],['Zoya Khan','97946 01183','Mahanagar',4,1,19340,'Jan 2026']];
+  document.getElementById('custRows').innerHTML=C.map((c,i)=>`<tr><td><div class="cell-person">${av(c[0],i)}<div><b>${c[0]}</b><small>${c[3]+c[4]>6?'Loyal customer':'Customer'}</small></div></div></td><td>${c[1]}</td><td>${c[2]}</td><td>${c[3]}</td><td>${c[4]}</td><td><b style="color:var(--ink);font-weight:500">${inr(c[5])}</b></td><td>${c[6]}</td><td><button class="link-btn">View</button></td></tr>`).join('');
+}
+function renderTailors(){
+  const P=[['Rakesh Yadav','99350 22781','Men · Sherwani, Suits','12 yrs','2 days ago'],['Nazia Fatima','98380 61247','Women · Blouse, Lehenga','7 yrs','3 days ago'],['Deepak Gupta','94154 30098','Men · Kurta Pajama','4 yrs','5 days ago']];
+  const body=document.getElementById('pendingTailors');
+  const draw=()=>{body.innerHTML=P.length?P.map((t,i)=>`<tr><td><div class="cell-person">${av(t[0],i+2)}<div><b>${t[0]}</b><small>Lucknow</small></div></div></td><td>${t[1]}</td><td>${t[2]}</td><td>${t[3]}</td><td>${t[4]}</td><td><div class="mini-btns"><button class="mini ok" data-ap="${i}">Approve</button><button class="mini no" data-rj="${i}">Reject</button></div></td></tr>`).join(''):'<tr><td colspan="6" style="color:var(--muted);text-align:center">All caught up.</td></tr>';
+    body.querySelectorAll('[data-ap]').forEach(b=>b.onclick=()=>{toast(`${P[b.dataset.ap][0]} approved`);P.splice(b.dataset.ap,1);draw();});
+    body.querySelectorAll('[data-rj]').forEach(b=>b.onclick=()=>{toast(`${P[b.dataset.rj][0]} rejected`);P.splice(b.dataset.rj,1);draw();});};
+  draw();
+  const T=[['Imran Qureshi','Men · Sherwani, Pathani',8,46,4.9,80],['Sunita Verma','Women · Suits, Blouse',6,61,4.8,60],['Salim Ansari','Men · Kurta, Jackets',3,22,4.6,30]];
+  document.getElementById('tailorCards').innerHTML=T.map((t,i)=>`<div class="tailor"><div class="top">${av(t[0],i)}<div><b>${t[0]}</b><small>${t[1]}</small></div><span class="pill p-green">Active</span></div>
+    <div class="stats"><div><b>${t[2]}</b><small>Active</small></div><div><b>${t[3]}</b><small>Completed</small></div><div><b>${t[4]}</b><small>Rating</small></div></div>
+    <div><div class="foot" style="margin-bottom:6px"><span>Workload</span><span>${t[5]}%</span></div><div class="load"><i style="width:${t[5]}%"></i></div></div>
+    <div class="foot"><span>Lucknow</span><button class="link-btn">View orders</button></div></div>`).join('');
+}
+function renderComplaints(){
+  const C=[['Rukhsar Bano','Stitch · ST-2038','Blouse fitting loose at waist','open','Today'],['Vikas Tiwari','Order · FK-1007','Refund not received','in_progress','Yesterday'],['Neha Kapoor','Order · FK-1004','Delivery delayed','open','2 days ago'],['Arjun Mehta','Order · FK-1005','Wrong size delivered','resolved','5 days ago']];
+  const cls={open:'p-red',in_progress:'p-amber',resolved:'p-green'};
+  document.getElementById('complaintRows').innerHTML=C.map((c,i)=>`<tr><td><div class="cell-person">${av(c[0],i)}<div><b>${c[0]}</b></div></div></td><td>${c[1]}</td><td>${c[2]}</td><td><span class="pill ${cls[c[3]]}">${label(c[3])}</span></td><td>${c[4]}</td></tr>`).join('');
+  const F=[['Priya Shukla','Tailor · Sunita Verma',5,'Perfect fit, delivered before Eid. Will book again!','2 hours ago'],['Arjun Mehta','Product · Chikan Kurta',4,'Lovely embroidery, slightly long in the sleeves.','Yesterday'],['Zoya Khan','Product · Sharara Set',5,'Exactly like the pictures.','2 days ago']];
+  const feed=document.getElementById('feedbackFeed');
+  const draw=()=>{feed.innerHTML=F.length?F.map((f,i)=>`<div class="feed-item">${av(f[0],i+1)}<div style="flex:1;min-width:0"><b>${f[0]}</b> <small>· ${f[1]}</small><div class="stars">${'★'.repeat(f[2])}${'☆'.repeat(5-f[2])}</div><p>${f[3]}</p><div class="mini-btns" style="margin-top:8px"><button class="mini ok" data-fa="${i}">Approve</button><button class="mini no" data-fh="${i}">Hide</button><small style="margin-left:auto;align-self:center">${f[4]}</small></div></div></div>`).join(''):'<p class="sub">No ratings waiting.</p>';
+    feed.querySelectorAll('[data-fa]').forEach(b=>b.onclick=()=>{toast('Rating published');F.splice(b.dataset.fa,1);draw();});
+    feed.querySelectorAll('[data-fh]').forEach(b=>b.onclick=()=>{toast('Rating hidden');F.splice(b.dataset.fh,1);draw();});};
+  draw();
+}
+
+/* ---------- Navigation & boot ---------- */
+let renders=[];
+function renderAll(){ renders.forEach(r=>r()); }
+function go(screen){
+  renders.forEach(r=>r.close && r.close());
+  setMore(false);
+  document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('active',s.id==='screen-'+screen));
+  document.querySelectorAll('#nav button,.more-grid [data-screen]').forEach(b=>b.classList.toggle('active',b.dataset.screen===screen));
+  const inMore = ['customers','tailors','complaints'].includes(screen);
+  document.querySelectorAll('#bottomNav button').forEach(b=>b.classList.toggle('active', b.dataset.screen===screen || (inMore && b.hasAttribute('data-more'))));
+  document.body.classList.remove('locked');
+  try{ localStorage.setItem('fk-admin-screen',screen); }catch(e){}
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+let tt; function toast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('show'),2000);}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-screen],[data-go]'); if(b) go(b.dataset.screen||b.dataset.go);});
+
+/* phone: More sheet */
+function setMore(on){
+  document.getElementById('moreSheet').classList.toggle('open',on);
+  document.getElementById('moreBack').classList.toggle('open',on);
+  document.body.classList.toggle('locked',on);
+}
+document.querySelector('[data-more]').onclick=()=>setMore(true);
+document.getElementById('moreBack').onclick=()=>setMore(false);
+swipeToClose(document.getElementById('moreSheet'),()=>setMore(false));
+document.querySelectorAll('[data-soon]').forEach(b=>b.onclick=()=>{setMore(false);toast(`${b.textContent.trim()} — screen coming next`);});
+document.addEventListener('keydown',e=>{ if(e.key==='Escape'){ setMore(false); renders.forEach(r=>r.close&&r.close()); } });
+
+/* phone: label table cells so rows can stack as cards */
+function labelTables(){
+  document.querySelectorAll('table').forEach(t=>{
+    const heads=[...t.querySelectorAll('thead th')].map(th=>th.textContent.trim());
+    t.querySelectorAll('tbody tr').forEach(tr=>[...tr.children].forEach((td,i)=>td.setAttribute('data-label',heads[i]||'')));
+  });
+}
+new MutationObserver(labelTables).observe(document.querySelector('.shell'),{childList:true,subtree:true});
+
+/* phone: page dots under the swipeable KPI cards */
+document.querySelectorAll('.kpis').forEach(k=>{
+  const dots=document.createElement('div'); dots.className='dots-row';
+  k.after(dots);
+  const draw=()=>{const n=k.children.length, w=k.scrollWidth-k.clientWidth; const i=w>0?Math.round(k.scrollLeft/w*(n-1)):0;
+    dots.innerHTML=[...Array(n)].map((_,j)=>`<i class="${j===i?'on':''}"></i>`).join('');};
+  k.addEventListener('scroll',draw,{passive:true}); draw();
+});
+
+revBars();
+renders.push(makePanel('overviewPanel',orderCfg('Recent orders')));
+renders.push(makePanel('ordersPanel',orderCfg('All orders')));
+renders.push(makePanel('stitchPanel',stitchCfg));
+renderProducts(); renderCustomers(); renderTailors(); renderComplaints(); labelTables();
+try{ const s=localStorage.getItem('fk-admin-screen'); if(s && document.getElementById('screen-'+s)) go(s); }catch(e){}
+</script>
+</body>
+</html>

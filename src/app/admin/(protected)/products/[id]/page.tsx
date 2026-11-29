@@ -1,7 +1,7 @@
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import ProductEditor from "@/components/admin/ProductEditor";
+import { PageHeader } from "@/components/admin/ui";
 
 type Props = { params: Promise<{ id: string }> };
 
@@ -28,12 +28,7 @@ export default async function EditProductPage({ params }: Props) {
 
   return (
     <div>
-      <div className="mb-6 flex items-start justify-between gap-4">
-        <h1 className="text-2xl font-semibold">Edit Product</h1>
-        <Link href="/admin/products" className="text-sm text-accent hover:underline">
-          ← All Products
-        </Link>
-      </div>
+      <PageHeader back="/admin/products" title="Edit product" sub={`${product.name} · ${product.code}`} />
 
       <ProductEditor
         product={{
