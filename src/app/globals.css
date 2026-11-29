@@ -1,56 +1,68 @@
 @import "tailwindcss";
 
 :root {
+  /* Palette — navy + lavender (2026-11 redesign) */
+  --navy-900: #1a2342;
+  --navy-800: #1f2a4c;
+  --navy-700: #2a3760;
+  --slate-500: #5b6a92;
+  --lavender-500: #b9b6ec;
+  --lavender-400: #c8c5f2;
+  --lavender-300: #d8d6f5;
+  --lavender-100: #eeedfb;
+  --mist-200: #e7e9f2;
+  --mist-100: #f3f4f9;
+
   /* Surfaces */
   --background: #ffffff;
-  --bg-section: #ffffff;
+  --bg-section: #f3f4f9;
   --card: #ffffff;
 
   /* Text */
-  --foreground: #000000;
-  --ink-secondary: #666666;
-  --ink-muted: #8b8b8b;
-  --ink-invert: #f5f5f5;
+  --foreground: #1b2240;
+  --ink-secondary: #3a4060;
+  --ink-muted: #7a7f98;
+  --ink-invert: #f3f4f9;
 
   /* Structure */
-  --border: #e5e5e5;
-  --divider: #eeeeee;
+  --border: #d9dbe6;
+  --divider: #e7e9f2;
 
-  /* Accent — black, site is monochrome */
-  --accent: #000000;
-  --accent-hover: #333333;
+  /* Accent */
+  --accent: #2a3760;
+  --accent-hover: #1a2342;
 
   /* Buttons */
-  --btn: #000000;
-  --btn-hover: #262626;
+  --btn: #1a2342;
+  --btn-hover: #2a3760;
   --btn-text: #ffffff;
-  --btn-secondary-border: #cccccc;
-  --btn-secondary-text: #000000;
+  --btn-secondary-border: #d9dbe6;
+  --btn-secondary-text: #1b2240;
 
-  /* Status — kept in color: these are the only semantic exceptions to the
-     black/white palette (form errors, destructive actions, confirmations). */
+  /* Status */
   --success: #3f725a;
   --error: #b54a3a;
 
   /* Icons */
-  --icon: #4a4a4a;
-  --icon-hover: #000000;
+  --icon: #3a4060;
+  --icon-hover: #1b2240;
 
   /* Shadow */
-  --shadow-soft: 0 10px 30px rgba(0, 0, 0, 0.05);
+  --shadow-soft: 0 10px 30px rgba(42, 55, 96, 0.08);
 
-  /* Hero palette — was warm ivory/gold, now grayscale */
+  /* Hero palette */
   --hero-ivory: #ffffff;
-  --hero-champagne: #f5f5f5;
-  --hero-beige: #eeeeee;
-  --hero-warm: #e0e0e0;
-  --gold: #ffffff;
-  --dot-inactive: #cccccc;
+  --hero-champagne: #f3f4f9;
+  --hero-beige: #e7e9f2;
+  --hero-warm: #d8d6f5;
+  /* Highlight used on dark surfaces (booking flow etc.) */
+  --gold: #c8c5f2;
+  --dot-inactive: #d9dbe6;
 
-  /* Header — always dark, editorial */
-  --header-bg: #000000;
-  --header-text: #ffffff;
-  --header-text-muted: #b3b3b3;
+  /* Header — white, editorial */
+  --header-bg: #ffffff;
+  --header-text: #1b2240;
+  --header-text-muted: #7a7f98;
 }
 
 @theme inline {
@@ -88,15 +100,28 @@
   --color-header-text: var(--header-text);
   --color-header-text-muted: var(--header-text-muted);
 
-  --font-sans: var(--font-geist-sans);
+  --color-navy-900: var(--navy-900);
+  --color-navy-800: var(--navy-800);
+  --color-navy-700: var(--navy-700);
+  --color-slate-brand: var(--slate-500);
+  --color-lavender-500: var(--lavender-500);
+  --color-lavender-400: var(--lavender-400);
+  --color-lavender-300: var(--lavender-300);
+  --color-lavender-100: var(--lavender-100);
+  --color-mist-200: var(--mist-200);
+  --color-mist-100: var(--mist-100);
+
+  --font-sans: var(--font-jost);
   --font-mono: var(--font-geist-mono);
   --font-serif: var(--font-playfair);
+  --font-script: var(--font-great-vibes);
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-jost), "Helvetica Neue", Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
 }
 
 .no-scrollbar::-webkit-scrollbar {

@@ -55,22 +55,22 @@ export default function MobileMenu({
   }, [isLoggedIn]);
 
   return (
-    <div className="md:hidden">
-      <button aria-label="Menu" onClick={() => setOpen(true)} className="p-1 text-header-text hover:text-header-text/60">
+    <div className="lg:hidden">
+      <button aria-label="Menu" onClick={() => setOpen(true)} className="p-1 text-header-text hover:opacity-60">
         <MenuIcon className="h-6 w-6" />
       </button>
 
       {open && (
         <div className="fixed inset-0 z-50 flex">
-          <div className="absolute inset-0 bg-black/30" onClick={() => setOpen(false)} />
+          <div className="absolute inset-0 bg-navy-900/40" onClick={() => setOpen(false)} />
           <div className="relative mr-auto flex h-full w-72 flex-col overflow-y-auto bg-card p-5" style={{ boxShadow: "var(--shadow-soft)" }}>
             <div className="mb-6 flex items-center justify-between">
-              <span className="font-serif text-lg font-semibold text-foreground">Menu</span>
+              <span className="font-serif text-xl tracking-[0.18em] text-foreground">MENU</span>
               <button aria-label="Close menu" onClick={() => setOpen(false)} className="text-icon hover:text-icon-hover">
                 <CloseIcon className="h-6 w-6" />
               </button>
             </div>
-            <nav className="flex flex-col gap-4 text-sm text-foreground">
+            <nav className="flex flex-col gap-4 text-[15px] text-foreground">
               <Link href="/" onClick={() => setOpen(false)}>
                 Home
               </Link>
@@ -80,8 +80,14 @@ export default function MobileMenu({
               <Link href="/category/men" onClick={() => setOpen(false)}>
                 Men
               </Link>
+              <Link href="/products" onClick={() => setOpen(false)}>
+                New In
+              </Link>
               <Link href="/stitching/new" onClick={() => setOpen(false)}>
                 Custom Stitching
+              </Link>
+              <Link href="/size-guide" onClick={() => setOpen(false)}>
+                Size Guide
               </Link>
               <Link href="/contact" onClick={() => setOpen(false)}>
                 Contact
