@@ -33,9 +33,11 @@ export default async function CartPage() {
         <CartView />
       </div>
 
+      {/* Ads disabled for now (AdsBender cart zone):
       <div className="mx-auto max-w-3xl px-4 pt-6">
         <section data-zone-id="4452830a-88db-45fd-9c8f-2e055a96229f"></section>
       </div>
+      */}
     </div>
   );
 }
