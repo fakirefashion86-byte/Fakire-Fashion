@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { openRazorpayCheckout, verifyRazorpayPayment } from "@/lib/razorpayCheckout";
+import { openRazorpayCheckout, verifyRazorpayPayment, PaymentCancelledError } from "@/lib/razorpayCheckout";
 
 export default function RazorpayPayButton({
   orderId,
@@ -22,7 +22,14 @@ export default function RazorpayPayButton({
   async function handlePay() {
     setLoading(true);
     setError(null);
-    const res = await fetch(`/api/orders/${orderId}/pay`, { method: "POST" });
+    let res: Response;
+    try {
+      res = await fetch(`/api/orders/${orderId}/pay`, { method: "POST" });
+    } catch {
+      setLoading(false);
+      setError("Network error. Please try again.");
+      return;
+    }
     const data = await res.json().catch(() => ({}));
     if (!res.ok) {
       setLoading(false);
@@ -36,8 +43,11 @@ export default function RazorpayPayButton({
       if (!verified) {
         setError("Payment verification failed. If money was deducted, it will reflect here shortly.");
       }
-    } catch {
-      // Customer closed the modal or the gateway didn't load — safe to just let them retry.
+    } catch (err) {
+      // Closing the modal is silent; anything else (gateway didn't load, bad key, etc.) is shown.
+      if (!(err instanceof PaymentCancelledError)) {
+        setError(err instanceof Error ? err.message : "Could not open the payment window.");
+      }
     }
 
     setLoading(false);
