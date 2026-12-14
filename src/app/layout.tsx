@@ -52,7 +52,7 @@ export default function RootLayout({
         {/* Ads disabled for now:
         <Script async src="https://tag.adsbender.com/assets/publisher_tag.js" strategy="afterInteractive" />
         */}
-        <Script src="https://checkout.razorpay.com/v2/checkout.js" strategy="lazyOnload" />
+        <Script src="https://checkout.razorpay.com/v1/checkout.js" strategy="lazyOnload" />
         <Header />
         <main className="flex-1">
           {children}

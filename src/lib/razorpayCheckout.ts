@@ -19,7 +19,7 @@ export class PaymentCancelledError extends Error {
   }
 }
 
-const CHECKOUT_SRC = "https://checkout.razorpay.com/v2/checkout.js";
+const CHECKOUT_SRC = "https://checkout.razorpay.com/v1/checkout.js";
 
 /** Loads checkout.js on demand (no reliance on the lazy layout script) and rejects with a clear message on failure. */
 function loadRazorpay(timeoutMs = 15000): Promise<RazorpayConstructor> {
