@@ -47,7 +47,10 @@ export default function RootLayout({
       lang="en"
       className={`${jost.variable} ${geistMono.variable} ${playfair.variable} ${greatVibes.variable} h-full antialiased`}
     >
-      <head></head>
+      <head>
+        {/* AdsBender site probe. Plain <script> so it is in the server HTML; it is separate from the disabled ad zones below. */}
+        <script async src="https://tag.adsbender.com/assets/site_probe.js" data-publisher="96c53157-671d-43d6-b0e1-075fe330f53f" />
+      </head>
       <body className="min-h-full flex flex-col overflow-x-hidden">
         {/* Ads disabled for now:
         <Script async src="https://tag.adsbender.com/assets/publisher_tag.js" strategy="afterInteractive" />
