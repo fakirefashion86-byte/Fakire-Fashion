@@ -3,8 +3,9 @@ import Script from "next/script";
 import "./globals.css";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
+import SiteAd from "@/components/SiteAd";
 import { fontVariables } from "@/lib/fonts";
-// Ads disabled for now — re-enable by uncommenting this import, the
+// Older ad zones disabled for now (SiteAd is the live one) — re-enable by uncommenting this import, the
 // AdsBender <Script> and <AdZones /> below.
 // import AdZones from "@/components/AdZones";
 
@@ -37,6 +38,7 @@ export default function RootLayout({
           {children}
         </main>
         {/* Ads disabled for now: <AdZones /> */}
+        <SiteAd />
         <Footer />
       </body>
     </html>
